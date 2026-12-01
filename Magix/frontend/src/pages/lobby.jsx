@@ -14,6 +14,16 @@ export default function Lobby() {
         .then(result => {
             setKey(result);
         });
+
+        // s'assure que quand on arrive dans le lobby que si une game est en cours elle doit etre surrender
+        let formData = new FormData();
+		formData.append("type", "SURRENDER")
+
+        fetch("/api/game.php", {
+			method: 'POST',
+			body: formData,
+            keepalive: true,        // s'assure que la requete s'envoie meme si il y a un rafraichissement de page (taille limite 64ko)
+        })
     }, []);
     
     let urlChat = "https://magix.apps-de-cours.com/server/chat/" + key;
