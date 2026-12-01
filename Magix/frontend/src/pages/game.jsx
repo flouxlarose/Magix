@@ -105,18 +105,22 @@ export default function Game() {
 
 
 
-  	return  <GameLayout title="Game" showMenu={false}>
-        <div className="p-4 flex flex-col justify-between min-h-[85vh] text-white">
-            <div className="flex justify-between items-center">
-                <SiteLink href="/lobby">Retour au lobby</SiteLink>
-                {message && <p className='font-bold text-yellow-300'>{message}</p>}
+  	return  <GameLayout title="Galactic Duel">
+        <div className="p-4 flex flex-col justify-between min-h-[88vh] text-slate-100">
+            <div className="flex justify-between items-center mb-2">
+                <SiteLink href="/lobby">Command Center</SiteLink>
+                {message && (
+                    <p className="font-starwars text-xs md:text-sm text-[#FFE81F] bg-black/80 border border-[#FFE81F]/50 px-4 py-1.5 rounded shadow-[0_0_15px_rgba(255,232,31,0.35)]">
+                        {message.replaceAll("_", " ")}
+                    </p>
+                )}
             </div>
 
             {gameState && message != "LAST_GAME_WON" && message != "LAST_GAME_LOST" ? (
                 // si la partie est en cours
                 <>
                     {/* ZONE ENNEMI */}
-                    <div className="flex flex-col items-center gap-3 border-b border-white/20 pb-4">
+                    <div className="flex flex-col items-center gap-3 border-b border-red-500/30 pb-4">
                         <div 
                             onClick={() => {
                                 if(selectedCardUid !== null && !oppHasTaunt){
@@ -125,23 +129,31 @@ export default function Game() {
                                 }
                             }}
                             className={
-                                "flex gap-6 bg-slate-900/80 px-4 py-2 rounded-lg border-2 " +
+                                "flex flex-wrap justify-center gap-6 items-center bg-gradient-to-r from-slate-950/95 via-red-950/50 to-slate-950/95 px-6 py-2.5 rounded-xl border-2 transition-all duration-200 tracking-wide " +
                                 (selectedCardUid !== null && !oppHasTaunt ? 
-                                    "border-red-500 cursor-pointer hover:scale-105"
+                                    "border-red-500 shadow-[0_0_24px_rgba(239,68,68,0.85)] cursor-pointer hover:scale-105"
                                 :
-                                    "border-transparent")
+                                    "border-red-900/60 shadow-[0_0_15px_rgba(220,38,38,0.2)]")
                             }
                         >
                             {/* infos */}
-                            <span>
-                                Adversaire : <b>{gameState.opponent.username}</b> ({gameState.opponent.heroClass})
+                            <span className="text-red-200">
+                                <span className="font-starwars text-xs text-red-300">Sith Rival : </span>
+                                <b className="font-['Orbitron'] text-sm text-red-400">{gameState.opponent.username}</b>
+                                <span className="font-['Orbitron'] text-xs text-red-300"> ({gameState.opponent.heroClass})</span>
                             </span>
-                            <span>hp : {gameState.opponent.hp}</span>
-                            <span>mana : {gameState.opponent.mp}</span>
-                            <span>handSize : {gameState.opponent.handSize}</span>
+                            <span className="px-2.5 py-0.5 rounded bg-red-950/90 border border-red-500/60 text-red-200 font-starwars text-xs">
+                                Shields : {gameState.opponent.hp}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded bg-sky-950/90 border border-cyan-500/50 text-cyan-300 font-starwars text-xs">
+                                Force : {gameState.opponent.mp}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded bg-slate-900/90 border border-slate-600/60 text-slate-300 font-starwars text-xs">
+                                Holocards : {gameState.opponent.handSize}
+                            </span>
                         </div>
 
-                        <div className="flex gap-4 min-h-44 items-center">
+                        <div className="flex flex-wrap justify-center gap-4 min-h-48 w-full max-w-5xl items-center px-6 py-2 rounded-xl bg-red-950/10 border border-red-500/15">
                             {/* board */}
                             {gameState.opponent.board.map(card => (
                                 <Card
@@ -158,7 +170,7 @@ export default function Game() {
                     </div>
 
                     {/* ZONE JOUEUR */}
-                    <div className="flex justify-center gap-4 min-h-44 items-center py-4">
+                    <div className="flex flex-wrap justify-center gap-4 min-h-48 w-full max-w-5xl mx-auto items-center px-6 py-3 my-2 rounded-xl bg-cyan-950/15 border border-cyan-400/20 shadow-[inset_0_0_25px_rgba(6,182,212,0.08)]">
                         {/* board */}
                         {gameState.board.map(card => (
                             <Card
@@ -179,22 +191,37 @@ export default function Game() {
                         ))}
                     </div>
                     
-                    <div className="flex flex-col items-center gap-3 border-t border-white/20 pt-4">
-                        <div className="flex gap-6 items-center bg-slate-900/80 px-4 py-2 rounded-lg">
+                    <div className="flex flex-col items-center gap-3 border-t border-cyan-400/30 pt-4">
+                        <div className="flex flex-wrap justify-center gap-4 items-center bg-gradient-to-r from-slate-950/95 via-cyan-950/45 to-slate-950/95 border border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.2)] px-6 py-2.5 rounded-xl">
                             {/* infos */}
-                            <span>hp : {gameState.hp}</span>
-                            <span>mp : {gameState.mp} / {gameState.maxMp}</span>
-                            <span>turn time : {gameState.remainingTurnTime} seconds</span>
-                            <span>{gameState.yourTurn ? "Ton tour" : "Tour adverse"}</span>
+                            <span className="px-2.5 py-1 rounded bg-red-950/90 border border-red-500/60 text-red-200 font-starwars text-xs">
+                                Shields : {gameState.hp}
+                            </span>
+                            <span className="px-2.5 py-1 rounded bg-sky-950/90 border border-cyan-400/60 text-cyan-300 font-starwars text-xs shadow-[0_0_8px_rgba(34,211,238,0.3)]">
+                                Force : {gameState.mp} / {gameState.maxMp}
+                            </span>
+                            <span className="px-2.5 py-1 rounded bg-slate-900/90 border border-[#FFE81F]/40 text-[#FFE81F] font-starwars text-xs">
+                                Hyperdrive : {gameState.remainingTurnTime}s
+                            </span>
+                            <span className={
+                                "px-3 py-1 rounded font-starwars text-xs border " +
+                                (gameState.yourTurn
+                                    ? "bg-emerald-950/85 text-emerald-300 border-emerald-400/70 shadow-[0_0_12px_rgba(52,211,153,0.45)]"
+                                    : "bg-red-950/80 text-red-300 border-red-500/50")
+                            }>
+                                {gameState.yourTurn ? "Your Turn" : "Enemy Turn"}
+                            </span>
 
                             {/* hero power button */}
                             <Button
+                                className="sw-btn-jedi"
                                 disabled={!gameState.yourTurn || gameState.heroPowerAlreadyUsed || gameState.mp < 2}
                                 onClick={() => action("HERO_POWER")}    
                             >
-                                Hero Power
+                                Force Power
                             </Button>
 
+                            {/* end turn button */}
                             <Button
                                 disabled={!gameState.yourTurn}
                                 onClick={() => {
@@ -202,11 +229,23 @@ export default function Game() {
                                     action("END_TURN")
                                 }}
                             >
-                                Finir Le Tour
+                                End Turn
+                            </Button>
+
+                            {/* surrender button */}
+                            <Button
+                                className="sw-btn-sith"
+                                onClick={() => {
+                                    isGameActive.current = false;
+                                    setSelectedCardUid(null);
+                                    action("SURRENDER");
+                                }}
+                            >
+                                Surrender
                             </Button>
                         </div>
 
-                        <div className="flex gap-4 min-h-44 items-center">
+                        <div className="flex flex-wrap justify-center gap-4 min-h-48 items-center pt-1">
                             {/* cartes en main */}
                             {gameState.hand.map(card => (
                                 <Card
@@ -222,8 +261,8 @@ export default function Game() {
             ) : 
             (
                 // message
-                <div className="flex-1 flex items-center justify-center text-2xl font-bold">
-                    {message}
+                <div className="flex-1 flex items-center justify-center font-starwars text-3xl md:text-4xl text-[#FFE81F] drop-shadow-[0_0_22px_rgba(255,232,31,0.65)]">
+                    {message?.replaceAll("_", " ")}
                 </div>
                 
             )}

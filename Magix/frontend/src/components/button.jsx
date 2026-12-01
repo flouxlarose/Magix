@@ -1,6 +1,16 @@
 export default function Button({className = "", disabled = false, onClick, children}) {
 
-    return  <button disabled={disabled} onClick={onClick} className={"border border-amber-600 p-1 px-2 hover:scale-125 hover:outline-4 cursor-pointer " + (disabled ? " opacity-50 " : "") + className}>
+    return  <button
+                disabled={disabled}
+                onClick={onClick}
+                className={
+                    "border border-[#FFE81F]/75 bg-slate-950/90 text-[#FFE81F] font-starwars text-xs py-2 px-4 rounded transition-all duration-200 " +
+                    (disabled
+                        ? "opacity-35 cursor-not-allowed "
+                        : "cursor-pointer hover:bg-[#FFE81F]/15 hover:border-[#FFE81F] hover:shadow-[0_0_16px_rgba(255,232,31,0.55)] hover:scale-105 active:scale-95 ") +
+                    className
+                }
+            >
                 {children}
             </button>
 }

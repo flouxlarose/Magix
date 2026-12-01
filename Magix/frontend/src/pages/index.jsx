@@ -38,39 +38,43 @@ export default function Index() {
 		})
 	}
 
-  	return  <SiteLayout title="Sign in">
-        		<h1>Connectez-vous</h1>
+  	return  <SiteLayout title="Holonet Login">
+        		<h1 className="mb-6 text-2xl md:text-3xl font-starwars text-[#FFE81F] drop-shadow-[0_0_14px_rgba(255,232,31,0.5)] text-center">
+					Holonet Login
+				</h1>
 				{
 					ShowErrorMessage ?
-					<div className='bg-red-300 text-green-700 p-1 border my-2'> 
-						Erreur de connection
+					<div className="w-full max-w-md bg-red-950/85 text-red-300 px-4 py-2.5 border border-red-500 rounded-lg mb-4 text-center font-starwars text-xs shadow-[0_0_18px_rgba(239,68,68,0.45)]"> 
+						Access Denied - Invalid Credentials
 					</div>
 					:
 						null
 				}
-				<form onSubmit={handleSubmit} className='bg-white border p-1 rounded'>
-					<div>
-						Username :
+				<form onSubmit={handleSubmit} className="w-full max-w-md bg-slate-950/85 backdrop-blur-md border border-cyan-500/40 shadow-[0_0_30px_rgba(6,182,212,0.18)] p-8 rounded-xl flex flex-col gap-5 text-cyan-100">
+					<div className="flex flex-col gap-1.5 font-starwars text-xs text-cyan-300">
+						Callsign :
 						<input 
 							type="text" 
 							name="username" 
 							value={data.username} 
 							required={true}
+							className="w-full px-3.5 py-2 rounded bg-slate-900/90 border border-cyan-500/40 text-slate-100 font-['Rajdhani'] normal-case text-base tracking-wide focus:outline-none focus:border-[#FFE81F] focus:shadow-[0_0_12px_rgba(255,232,31,0.45)] transition-all"
 							onChange={evt => { setData({...data, username : evt.target.value}) }}
 							/>
 					</div>
-					<div className='mt-1'>
-						Password :
+					<div className="flex flex-col gap-1.5 font-starwars text-xs text-cyan-300">
+						Access Code :
 						<input 
 							type="password" 
 							name="password" 
 							value={data.password} 
 							required={true}
+							className="w-full px-3.5 py-2 rounded bg-slate-900/90 border border-cyan-500/40 text-slate-100 font-['Rajdhani'] normal-case text-base tracking-wide focus:outline-none focus:border-[#FFE81F] focus:shadow-[0_0_12px_rgba(255,232,31,0.45)] transition-all"
 							onChange={evt => { setData({...data, password : evt.target.value}) }}
 							/>
 					</div>
-					<div>
-						<Button>Sign-In</Button>
+					<div className="pt-2 flex justify-center">
+						<Button className="w-full">Enter Holonet</Button>
 					</div>
 				</form>
           	</SiteLayout>
