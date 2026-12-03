@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import cloneCodyImg from "../assets/img/Clone-Cody.webp";
 import darthMaulImg from "../assets/img/darth-maul.webp";
 import grievousImg from "../assets/img/grievous.webp";
@@ -11,21 +11,21 @@ import droidekaImg from "../assets/img/Droideka.webp";
 export default function Card({card, onClick, isSelected = false, disabled = false, isDying = false, className = ""}) {
     const cardRef = useRef(null);
     const isSleeping = card.state == "SLEEP";
-
+    
     const hasMechanic = (keyword) =>
         card.mechanics.some(mech => mech.toLowerCase().includes(keyword));
-
+    
     const hasDivineShield = hasMechanic("divine shield") || hasMechanic("shield");
     const hasTaunt = hasMechanic("taunt");
     const hasStealth = hasMechanic("stealth");
     const hasCharge = hasMechanic("charge");
     const hasBattlecry = hasMechanic("battlecry");
     const hasDeathrattle = hasMechanic("deathrattle");
-
+    const [hadStealth, setHadStealth] = useState(hasStealth);
+    
     // Garde en mémoire si la carte avait Stealth pour conserver Darth Maul après son attaque
-    const hadStealth = useRef(false);
-    if (hasStealth) {
-        hadStealth.current = true;
+    if (hasStealth && !hadStealth) {
+        setHadStealth(true);
     }
 
     let cardImage = cloneCodyImg;
@@ -36,7 +36,7 @@ export default function Card({card, onClick, isSelected = false, disabled = fals
         imgFitClass = "object-contain object-center p-1";
     } else if (hasTaunt && hasCharge) {
         cardImage = anakinImg;
-    } else if (hasStealth || hadStealth.current) {
+    } else if (hasStealth || hadStealth) {
         cardImage = darthMaulImg;
         imgFitClass = "object-cover object-center";
     } else if (hasTaunt) {

@@ -8,12 +8,16 @@ import SiteLink from '../components/site-link';
 export default function Lobby() {
     const [key, setKey] = useState(null);
     const [showDeck, setShowDeck] = useState(false);
+    const [errorMessage, setErrorMessage] = useState(null);
     const navigate = useNavigate();
     
     useEffect(() => {
         fetch("/api/key.php")
         .then(response => response.json())
         .then(result => {
+            if(result === null){
+                navigate("/");
+            }
             setKey(result);
         });
 
@@ -26,7 +30,7 @@ export default function Lobby() {
 			body: formData,
             keepalive: true,        // s'assure que la requete s'envoie meme si il y a un rafraichissement de page (taille limite 64ko)
         })
-    }, []);
+    }, [navigate]);
     
     let urlDeck = "https://magix.apps-de-cours.com/server/deck/" + key;
 
@@ -48,6 +52,7 @@ export default function Lobby() {
     };
 
     const handleGame = (type) => {
+        setErrorMessage(null);
         let formData = new FormData();
 		formData.append("gameType", type);
         fetch("/api/joinGame.php", {
@@ -58,10 +63,11 @@ export default function Lobby() {
         .then(result => {
             if(result == "JOINED_TRAINING" || result == "JOINED_PVP"){
                 navigate("/game")
+            } else if (result) {
+                setErrorMessage(result.replaceAll("_", " "));
             }
-        })
-
-    }
+        });
+    };
 
 
 
@@ -127,6 +133,12 @@ export default function Lobby() {
 
                     {/* Élément central principal : Terminal de Chat Holonet sans barres de défilement */}
                     <Chat userKey={key} height={360} />
+                    
+                    {errorMessage && (
+                        <div className="w-full max-w-md bg-red-950/85 text-red-300 px-4 py-2.5 border border-red-500 rounded-lg text-center font-starwars text-xs shadow-[0_0_18px_rgba(239,68,68,0.45)]">
+                            {errorMessage}
+                        </div>
+                    )}
 
                     {/* Console de lancement de combat séparée en bas */}
                     <div className="flex flex-wrap justify-center items-center gap-6 px-8 py-4 rounded-xl bg-slate-950/85 border border-[#FFE81F]/40 shadow-[0_0_25px_rgba(255,232,31,0.15)] backdrop-blur-md">

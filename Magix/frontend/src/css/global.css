@@ -57,16 +57,8 @@ html, body {
     border-color: rgba(239, 68, 68, 0.8);
     color: #fca5a5;
 }
-.sw-btn-sith:hover:not(:disabled) {
+.sw-btn-sith:hover:not(.btn-disabled) {
     background-color: rgba(239, 68, 68, 0.2);
     border-color: #f87171;
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.65);
-}
-
-.darker {
-    background-color: brown;
-}
-
-.bigger {
-    font-size: 2rem;
 }

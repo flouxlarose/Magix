@@ -18,6 +18,7 @@
                 // Pour voir les informations retournées : var_dump($result);exit;
                 $_SESSION["key"] = $result->key;
                 $_SESSION["username"] = $_POST["username"];
+                $_SESSION["visibility"] = self::$VISIBILITY_MEMBER;
                 $result = "OK";
             }
 

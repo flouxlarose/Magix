@@ -1,4 +1,5 @@
 import { useState , useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
 import SiteLink from '../components/site-link';
 import Card from '../components/card';
 import GameLayout from '../layouts/gameLayout';
@@ -39,6 +40,7 @@ export default function Game() {
     const [dyingOpponentCards, setDyingOpponentCards] = useState([]);
     const prevBoardsRef = useRef({ player: [], opponent: [] });
     const deathTimeoutsRef = useRef([]);
+    const navigate = useNavigate();
 
     const stateTimeout = useRef(null);
 
@@ -92,50 +94,6 @@ export default function Game() {
         };
         setGameState(nextState);
     };
-
-    const fetchState = () => {
-        fetch("/api/gameState.php")
-            .then(response => response.json())
-            .then(response => {
-                if(response === null || typeof response !== "object"){  // sans response === null si api renvoie null alors rentre dans le else
-                    // si c'est un message comme waiting, last_game_won ou last_game_lost
-                    setMessage(response);
-                    if(response == "WAITING"){
-                        stateTimeout.current = setTimeout(fetchState, 2000);
-                    }
-                    else if (response == "LAST_GAME_LOST" || response == "LAST_GAME_WON"){
-                        isGameActive.current = false
-                    }
-                } 
-                else {
-                    // alors object json returned
-                    isGameActive.current = true;
-                    setMessage(previous => previous === "WAITING" ? null : previous);   // laisse les messages d'erreur jusqu'a prochaine action reussi
-                    updateGameState(response);
-                    // s'assure qu'il y a plus de card selected
-                    if(!response.yourTurn){
-                        setSelectedCardUid(null);
-                    }
-                    stateTimeout.current = setTimeout(fetchState, 2000);
-                }
-            console.log(response) // <-- État du jeu, ou message comme : LAST_GAME_WON
-            });
-    }
-
-    useEffect(() => {
-        fetch("/api/key.php")
-            .then(response => response.json())
-            .then(result => setKey(result));
-
-        stateTimeout.current = setTimeout(fetchState, 1000);
-
-        return () => {
-            if (stateTimeout.current) clearTimeout(stateTimeout.current);
-            deathTimeoutsRef.current.forEach(clearTimeout);
-            surrenderGame();
-        }
-    }, []);
-    
     const surrenderGame = () => {
         if(!isGameActive.current){
             // si la partie est pas en cours alors peux pas surrender
@@ -143,14 +101,59 @@ export default function Game() {
         }
         isGameActive.current = false;
         let formData = new FormData();
-		formData.append("type", "SURRENDER")
+        formData.append("type", "SURRENDER")
 
         fetch("/api/game.php", {
-			method: 'POST',
-			body: formData,
+            method: 'POST',
+            body: formData,
             keepalive: true,        // s'assure que la requete s'envoie meme si il y a un rafraichissement de page (taille limite 64ko)
         })
     }
+    
+    useEffect(() => {
+        const deathTimeouts = deathTimeoutsRef.current;
+
+        fetch("/api/key.php")
+            .then(response => response.json())
+            .then(result => {
+                if(result === null){
+                    navigate("/");
+                    return;
+                }
+                setKey(result);
+            });
+        
+        const fetchState = () => {
+        fetch("/api/gameState.php")
+            .then(response => response.json())
+            .then(response => {
+                if (response === null || typeof response !== "object") {
+                    setMessage(response);
+                    if (response === "WAITING") {
+                        stateTimeout.current = setTimeout(fetchState, 2000);
+                    } else if (response === "LAST_GAME_LOST" || response === "LAST_GAME_WON") {
+                        isGameActive.current = false;
+                    }
+                } else {
+                    isGameActive.current = true;
+                    setMessage(previous => previous === "WAITING" ? null : previous);
+                    updateGameState(response);
+                    if (!response.yourTurn) {
+                        setSelectedCardUid(null);
+                    }
+                    stateTimeout.current = setTimeout(fetchState, 2000);
+                }
+            });
+        };
+
+        stateTimeout.current = setTimeout(fetchState, 1000);
+
+        return () => {
+            if (stateTimeout.current) clearTimeout(stateTimeout.current);
+            deathTimeouts.forEach(clearTimeout);
+            surrenderGame();
+        }
+    }, [navigate]);
 
     const action = (type, uid = null, targetuid = null) => {
         if(inAction.current){
@@ -180,6 +183,10 @@ export default function Game() {
             else {
                 // alors une erreur
                 setMessage(response);
+                if(response === "LAST_GAME_WON" || response === "LAST_GAME_LOST"){
+                    isGameActive.current = false;
+                    if(stateTimeout.current) clearTimeout(stateTimeout.current);
+                }
             }
             
         })

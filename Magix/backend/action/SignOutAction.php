@@ -4,7 +4,7 @@
     class SignOutAction extends CommonAction {
 
         public function __construct() {
-            parent::__construct(CommonAction::$VISIBILITY_PUBLIC);
+            parent::__construct(CommonAction::$VISIBILITY_MEMBER);
         }
 
         protected function executeAction() {
@@ -18,6 +18,7 @@
                 if($result === "SIGNED_OUT") {
                     // agis seulement sur key au lieu de session_destroy() pour ne pas perdre visibility
                     unset($_SESSION["key"]);
+                    $_SESSION["visibility"] = self::$VISIBILITY_PUBLIC;
                 }
             }
 

@@ -31,10 +31,10 @@ export default function Index() {
 			}
 			else if (result == "INVALID_USERNAME_PASSWORD"){
 				setShowErrorMessage(true);
-				setData({
-					username : localStorage.getItem("username") || "",
+				setData(prev => ({
+					...prev,
 					password : "",
-				})	
+				}));	
 			}
 		})
 	}
