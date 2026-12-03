@@ -10,33 +10,36 @@
 
         protected function executeAction() {
             $result = null;
+            $action = $_POST["action"] ?? null;
 
-            if($_POST["action"] === "CLEAR"){
-                HistoricDAO::clearHistory($_SESSION["username"]);
+            if ($action === "CLEAR") {
+                HistoricDAO::clearHistory();
+                $result = "CLEARED";
+                return compact("result");
             }
-            else if($_POST["action"] === "GET"){
+            else if ($action === "GET") {
                 $history = HistoricDAO::getHistory();
                 $username = $_SESSION["username"] ?? null;
                 $win = 0;
                 $losses = 0;
 
                 // nombre victoires et defaites
-                foreach($history as $game){
-                    if($username !== null && ($game["player1"] === $username || $game["player2"] === $username)){
-                        if($game["winner"] === $username){
+                foreach ($history as $game) {
+                    if ($username !== null && ($game["player_1"] === $username || $game["player_2"] === $username)) {
+                        if ($game["winner"] === $username) {
                             $win++;
                         }
-                        else{
+                        else {
                             $losses++;
                         }
                     }
                 }
 
                 // calcul du ratio
-                if($losses === 0 ){
+                if ($losses === 0) {
                     $ratio = $win;
                 }
-                else{
+                else {
                     $ratio = round($win / $losses, 2);
                 }
                 
@@ -52,8 +55,8 @@
                 ];
                 return compact("result");
             }
-            else{
-                return null;
+            else {
+                return compact("result");
             }
         }
     }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import SiteLayout from '../layouts/site-layout';
 import Button from '../components/button';
 import Chat from '../components/chat';
+import SiteLink from '../components/site-link';
 
 export default function Lobby() {
     const [key, setKey] = useState(null);
@@ -114,9 +115,12 @@ export default function Lobby() {
                         </div>
                     )}
 
-                    {/* Barre utilitaire haut : Deck & Déconnexion séparés des modes de jeu */}
+                    {/* Barre utilitaire haut : Deck, Archives & Déconnexion séparés des modes de jeu */}
                     <div className="w-full flex flex-wrap justify-between items-center gap-4 px-6 py-3.5 rounded-xl bg-slate-950/80 border border-cyan-500/35 shadow-[0_0_20px_rgba(6,182,212,0.14)] backdrop-blur-md">
-                        <Button className="sw-btn-jedi" onClick={() => setShowDeck(true)}>Change Deck</Button>
+                        <div className="flex items-center gap-3">
+                            <Button className="sw-btn-jedi" onClick={() => setShowDeck(true)}>Change Deck</Button>
+                            <SiteLink href="/infos">Archives</SiteLink>
+                        </div>
                         <span className="font-starwars text-xs text-cyan-300/80 hidden sm:inline">Holonet Comms</span>
                         <Button onClick={handleSignOut}>Disconnect</Button>
                     </div>
