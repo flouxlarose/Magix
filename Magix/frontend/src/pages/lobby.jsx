@@ -1,7 +1,8 @@
-import { useState , useEffect, useRef } from 'react';
+import { useState , useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import SiteLayout from '../layouts/site-layout';
 import Button from '../components/button';
+import Chat from '../components/chat';
 
 export default function Lobby() {
     const [key, setKey] = useState(null);
@@ -26,10 +27,7 @@ export default function Lobby() {
         })
     }, []);
     
-    let urlChat = "https://magix.apps-de-cours.com/server/chat/" + key;
     let urlDeck = "https://magix.apps-de-cours.com/server/deck/" + key;
-
-    const chatRef = useRef(null);
 
     const handleSignOut = () => {       
         fetch("/api/sign-out.php", {
@@ -62,28 +60,6 @@ export default function Lobby() {
             }
         })
 
-    }
-
-    const applyStyles = ()=> {
-        let styles = {
-            fontColor : "#fef9c3",
-            backgroundColor : "rgba(4, 7, 15, 0.92)", // Terminal Holonet sombre
-            fontGoogleName : "Rajdhani",
-            fontSize : "16px",
-            hideIcons : false,
-            inputBackgroundColor : "rgba(15, 23, 42, 0.95)",
-            inputFontColor : "#FFE81F",
-            height : "340px",
-            padding: "0px",
-            memberListFontColor : "#67e8f9",
-            memberListBackgroundColor : "rgba(8, 15, 30, 0.85)",
-            borderColor : "rgba(255, 232, 31, 0.35)",
-            hideScrollBar: true,                        // pour cacher le scroll bar
-        }
-        
-        setTimeout(() => {
-            chatRef.current?.contentWindow.postMessage(JSON.stringify(styles), "*");	
-        }, 100);
     }
 
 
@@ -140,25 +116,17 @@ export default function Lobby() {
 
                     {/* Barre utilitaire haut : Deck & Déconnexion séparés des modes de jeu */}
                     <div className="w-full flex flex-wrap justify-between items-center gap-4 px-6 py-3.5 rounded-xl bg-slate-950/80 border border-cyan-500/35 shadow-[0_0_20px_rgba(6,182,212,0.14)] backdrop-blur-md">
-                        <Button className="sw-btn-jedi" onClick={() => setShowDeck(true)}>Holocron Deck</Button>
+                        <Button className="sw-btn-jedi" onClick={() => setShowDeck(true)}>Change Deck</Button>
                         <span className="font-starwars text-xs text-cyan-300/80 hidden sm:inline">Holonet Comms</span>
                         <Button onClick={handleSignOut}>Disconnect</Button>
                     </div>
 
                     {/* Élément central principal : Terminal de Chat Holonet sans barres de défilement */}
-                    <div className="w-full rounded-xl overflow-hidden bg-[#04070f]/95 p-3 border border-[#FFE81F]/45 shadow-[0_0_32px_rgba(6,182,212,0.22),0_12px_35px_rgba(0,0,0,0.85)] backdrop-blur-md">
-                        <iframe 
-                            ref={chatRef} 
-                            scrolling="no"
-                            onLoad={applyStyles} 
-                            src={urlChat}
-                            className="w-full h-[360px] border-none block overflow-hidden"
-                        />
-                    </div>
+                    <Chat userKey={key} height={360} />
 
                     {/* Console de lancement de combat séparée en bas */}
                     <div className="flex flex-wrap justify-center items-center gap-6 px-8 py-4 rounded-xl bg-slate-950/85 border border-[#FFE81F]/40 shadow-[0_0_25px_rgba(255,232,31,0.15)] backdrop-blur-md">
-                        <Button className="sw-btn-jedi text-sm px-7 py-2.5" onClick={() => handleGame("TRAINING")}>Jedi Training</Button>
+                        <Button className="sw-btn-jedi text-sm px-7 py-2.5" onClick={() => handleGame("TRAINING")}>Training</Button>
                         <Button className="sw-btn-sith text-sm px-7 py-2.5" onClick={() => handleGame("PVP")}>Galactic Duel</Button>
                     </div>
                 

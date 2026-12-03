@@ -1,0 +1,7 @@
+CREATE TABLE game_history (
+    id SERIAL PRIMARY KEY,
+    player_1 VARCHAR(100) NOT NULL,
+    player_2 VARCHAR(100) NOT NULL,
+    winner VARCHAR(100) NOT NULL,
+    played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

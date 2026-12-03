@@ -26,6 +26,12 @@
 
 
                 $result = parent::callAPI("games/action", $data);
+                if ($result === "LAST_GAME_WON" || $result === "LAST_GAME_LOST" && isset($_SESSION["gameSaved"]) && $_SESSION["gameSaved"] === false){
+                    // Si la game est fini et que la game est pas encore sauvegardé, on sauvegarde la game dans l'historique
+                    $winner = ($result === "LAST_GAME_WON" ? $_SESSION["username"] : $_SESSION["opponent"]);
+                    HistoricDAO::addGame($_SESSION["username"], $_SESSION["opponent"], $winner);
+                    $_SESSION["gameSaved"] = true;
+                }
             }
 
             return compact("result");

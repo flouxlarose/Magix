@@ -17,6 +17,7 @@
             if (is_object($result) && isset($result->key)) {    // verifie si result est un objet et si la key est dans le json result
                 // Pour voir les informations retournées : var_dump($result);exit;
                 $_SESSION["key"] = $result->key;
+                $_SESSION["username"] = $_POST["username"];
                 $result = "OK";
             }
 

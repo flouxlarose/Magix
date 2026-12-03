@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 export default function Index() {	
 	const [ShowErrorMessage, setShowErrorMessage] = useState(false);
 	const [data, setData] = useState({
-		username : "",
+		username : localStorage.getItem("username") || "",
 		password : "",
 	})
 	const navigate = useNavigate();
@@ -26,21 +26,22 @@ export default function Index() {
 		.then(response => response.json())
 		.then(result => {
 			if (result == "OK") {
+				localStorage.setItem("username", data.username);
 				navigate("/lobby");		
 			}
 			else if (result == "INVALID_USERNAME_PASSWORD"){
 				setShowErrorMessage(true);
 				setData({
-					username : "",
+					username : localStorage.getItem("username") || "",
 					password : "",
 				})	
 			}
 		})
 	}
 
-  	return  <SiteLayout title="Holonet Login">
+  	return  <SiteLayout title="Holonet Login" background="kamino">
         		<h1 className="mb-6 text-2xl md:text-3xl font-starwars text-[#FFE81F] drop-shadow-[0_0_14px_rgba(255,232,31,0.5)] text-center">
-					Holonet Login
+					Login
 				</h1>
 				{
 					ShowErrorMessage ?
@@ -52,7 +53,7 @@ export default function Index() {
 				}
 				<form onSubmit={handleSubmit} className="w-full max-w-md bg-slate-950/85 backdrop-blur-md border border-cyan-500/40 shadow-[0_0_30px_rgba(6,182,212,0.18)] p-8 rounded-xl flex flex-col gap-5 text-cyan-100">
 					<div className="flex flex-col gap-1.5 font-starwars text-xs text-cyan-300">
-						Callsign :
+						Username :
 						<input 
 							type="text" 
 							name="username" 
@@ -63,7 +64,7 @@ export default function Index() {
 							/>
 					</div>
 					<div className="flex flex-col gap-1.5 font-starwars text-xs text-cyan-300">
-						Access Code :
+						Password :
 						<input 
 							type="password" 
 							name="password" 
@@ -74,7 +75,7 @@ export default function Index() {
 							/>
 					</div>
 					<div className="pt-2 flex justify-center">
-						<Button className="w-full">Enter Holonet</Button>
+						<Button className="w-full">Enter Arena</Button>
 					</div>
 				</form>
           	</SiteLayout>
