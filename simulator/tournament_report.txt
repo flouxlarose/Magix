@@ -1,0 +1,61 @@
+==================================================================================================
+  MAGIX TOURNOI v3 — AMÉLIORATION P19 & NOUVEAUX STYLES DE DECKS (ANTI-MAGE RESTORER)
+==================================================================================================
+
+1. STAGE 1 — VARIANTES PALADIN P19 (4320 parties, 360 parties/deck)
+--------------------------------------------------------------------------------------------------
+  Variante Paladin                                          Global    Delta   vs Mages   Morts
+  --------------------------------------------------------------------------------------------
+  U06: P19 Big-Bodies (-2 #24, -2 #5 -> +2 #89, +2 #105)     69.7%    +1.9%      73.1%    1.9%
+  P19: Actuel (Baseline)                                     67.8%    +0.0%      66.3%    2.0%
+  U08: P19 Draw & Sticky (-2 #24, -1 #17 -> +2 #89, +1 #     66.4%    -1.4%      68.1%    1.8%
+  U05: P19 Anti-Restorer Max (#109 + #89 + #57)              65.8%    -1.9%      68.1%    1.9%
+  U10: P19 Ultra-Curve (#90 + #89 + #87, sans #24)           65.6%    -2.2%      61.9%    2.4%
+  U01: P19 Anti-Mage (-2 #24 -> +2 #89 Stealth 6/5)          65.3%    -2.5%      68.1%    2.2%
+  U04: P19 Stealth-Burst (-2 #24 -> +1 #89, +1 #57)          65.3%    -2.5%      66.9%    1.8%
+  U09: P19 Discard Disruption (-2 #24, -2 #5 -> +2 #95,      64.2%    -3.6%      64.4%    1.7%
+  U07: P19 Double-HP Engine (+2 #106, +2 #89 / -2 #24, -     63.9%    -3.9%      62.5%    2.3%
+  U11: P19 + #61 Leech + #89 (Sustain & Reach)               63.3%    -4.4%      63.1%    2.0%
+  U03: P19 Sticky DR (-2 #24, -2 #5 -> +2 #72, +2 #63)       61.9%    -5.8%      58.1%    1.8%
+  U02: P19 Anti-Heal (-2 #24, -1 #5 -> +3 #109)              60.8%    -6.9%      58.1%    1.4%
+
+2. STAGE 2 — DECKS DE STYLES DIFFÉRENTS (3600 parties, 360 parties/deck)
+--------------------------------------------------------------------------------------------------
+  Deck / Style                                       Classe/Talent          Global   vs Mages   Morts
+  ------------------------------------------------------------------------------------------------
+  D04: DemonHunter « Briseur Anti-Contrôle »         DemonHunter/ExtraCr     69.3%      73.1%    2.7%
+  D10: DemonHunter « Stealth-Charge Anti-Mage »      DemonHunter/ExtraCr     65.3%      65.0%    2.6%
+  D08: Rogue « Tempo-Stealth & Vol (SpawnMinion) »   Rogue/SpawnMinion       59.0%      65.6%   12.5%
+  D01: Rogue « Assassin Camouflage & Anti-Soin »     Rogue/ExtraCrystal      57.5%      68.8%    4.5%
+  D02: Hunter « Râle d'Agonie & Pioche Infinie »     Hunter/ExtraCrystal     56.1%      63.1%    3.1%
+  D05: Shaman « Foudre & Totem Burn »                Shaman/ExtraCrystal     52.5%      55.6%    3.7%
+  D06: Priest « Colosse Buff & Stealth »             Priest/ExtraCrystal     52.5%      58.8%    2.1%
+  D07: Mage « Restorer Suprême (Miroir Contrôle) »   Mage/Restorer           51.9%      55.0%    3.7%
+  D09: Hunter « Big-Hand & Stealth Control »         Hunter/ExtraCrystal     43.6%      51.2%    4.1%
+  D03: Warlock « Drain-Contrôle & Pouvoir Héroïque   Warlock/Restorer        34.2%      41.9%    7.0%
+
+3. STAGE 3 — VÉRIFICATION HAUTE PRÉCISION (900 parties/deck = 3600 parties)
+--------------------------------------------------------------------------------------------------
+  >> P19: Actuel (Baseline) (Paladin / ExtraCrystal — Tempo Synergie)
+     Global: 69.2% (baseline) | vs 4 Mages/Restorer: 68.3% | Tours morts: 2.2%
+     Détail: Aggro:64% | Mage Restorer Tempo:55% | Mage Restorer:67% | Mage Heal-Scale:85% | Contrôle:66% | Midrange:85% | Contrôle / Burn:94% | Midrange / Tempo:61% | Mirror:46%
+     Liste : 3x #2(1MP), 3x #3(1MP), 2x #5(2MP), 3x #52(2MP), 3x #110(2MP), 3x #12(3MP), 2x #60(3MP), 3x #87(4MP), 2x #17(5MP), 2x #24(5MP), 2x #25(6MP), 2x #57(7MP)
+
+  >> U06: P19 Big-Bodies (-2 #24, -2 #5 -> +2 #89, +2 #105) (Paladin / ExtraCrystal — Tempo Stealth-Burn)
+     Global: 69.2% (+0.0%) | vs 4 Mages/Restorer: 73.0% | Tours morts: 2.3%
+     Détail: Aggro:59% | Mage Restorer Tempo:60% | Mage Restorer:79% | Mage Heal-Scale:85% | Contrôle:68% | Midrange:77% | Contrôle / Burn:90% | Midrange / Tempo:58% | Mirror:47%
+     Liste : 3x #2(1MP), 3x #3(1MP), 3x #52(2MP), 3x #110(2MP), 3x #12(3MP), 2x #60(3MP), 2x #105(3MP), 3x #87(4MP), 2x #17(5MP), 2x #89(5MP), 2x #25(6MP), 2x #57(7MP)
+
+  >> D04: DemonHunter « Briseur Anti-Contrôle » (DemonHunter / ExtraCrystal — Tempo-Burn / Board Control)
+     Global: 71.0% (+1.8%) | vs 4 Mages/Restorer: 75.0% | Tours morts: 3.6%
+     Détail: Aggro:52% | Mage Restorer Tempo:63% | Mage Restorer:86% | Mage Heal-Scale:80% | Contrôle:71% | Midrange:95% | Contrôle / Burn:97% | Midrange / Tempo:53% | Mirror:42%
+     Liste : 2x #3(1MP), 2x #4(1MP), 2x #5(2MP), 3x #110(2MP), 3x #12(3MP), 2x #60(3MP), 2x #90(3MP), 3x #87(4MP), 2x #17(5MP), 2x #89(5MP), 3x #25(6MP), 1x #70(6MP), 3x #57(7MP)
+
+  >> D08: Rogue « Tempo-Stealth & Vol (SpawnMinion) » (Rogue / SpawnMinion — Midrange Stealth / Vol)
+     Global: 61.1% (-8.1%) | vs 4 Mages/Restorer: 70.0% | Tours morts: 12.6%
+     Détail: Aggro:47% | Mage Restorer Tempo:63% | Mage Restorer:74% | Mage Heal-Scale:85% | Contrôle:58% | Midrange:71% | Contrôle / Burn:84% | Midrange / Tempo:40% | Mirror:28%
+     Liste : 2x #82(2MP), 3x #88(2MP), 3x #110(2MP), 3x #12(3MP), 3x #84(3MP), 3x #90(3MP), 2x #105(3MP), 3x #87(4MP), 2x #17(5MP), 2x #89(5MP), 2x #100(5MP), 2x #57(7MP)
+
+==================================================================================================
+Total parties simulées : 11520 parties en 161.18s (moveEvaluator v3 adaptatif + 2-ply)
+==================================================================================================

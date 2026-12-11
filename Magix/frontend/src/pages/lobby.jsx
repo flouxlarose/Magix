@@ -9,27 +9,38 @@ export default function Lobby() {
     const [key, setKey] = useState(null);
     const [showDeck, setShowDeck] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
+    const [spectateTarget, setSpectateTarget] = useState(() => localStorage.getItem("magix_last_spectate") || "");
     const navigate = useNavigate();
     
     useEffect(() => {
+        let cancelled = false;
         fetch("/api/key.php")
         .then(response => response.json())
         .then(result => {
+            if (cancelled) return;
             if(result === null){
                 navigate("/");
+                return;
             }
             setKey(result);
+
+            // s'assure que quand on arrive dans le lobby que si une game est en cours elle doit etre surrender
+            let formData = new FormData();
+            formData.append("type", "SURRENDER");
+
+            fetch("/api/game.php", {
+                method: 'POST',
+                body: formData,
+                keepalive: true,        // s'assure que la requete s'envoie meme si il y a un rafraichissement de page (taille limite 64ko)
+            }).catch(() => {});
+        })
+        .catch(() => {
+            if (!cancelled) setErrorMessage("HOLONET SERVER UNREACHABLE");
         });
 
-        // s'assure que quand on arrive dans le lobby que si une game est en cours elle doit etre surrender
-        let formData = new FormData();
-		formData.append("type", "SURRENDER")
-
-        fetch("/api/game.php", {
-			method: 'POST',
-			body: formData,
-            keepalive: true,        // s'assure que la requete s'envoie meme si il y a un rafraichissement de page (taille limite 64ko)
-        })
+        return () => {
+            cancelled = true;
+        };
     }, [navigate]);
     
     let urlDeck = "https://magix.apps-de-cours.com/server/deck/" + key;
@@ -40,14 +51,16 @@ export default function Lobby() {
         })
         .then(response => response.json())
         .then(result => {
-            if (result == "SIGNED_OUT") {
+            if (result === "SIGNED_OUT" || result === "INVALID_KEY") {
                 setKey(null);
                 navigate("/");
             }
             else {
-                // probleme avec la clee lors du sign out
-                console.error("Error signing out:", result);
+                setErrorMessage("Unable to disconnect cleanly.");
             }
+        })
+        .catch(() => {
+            setErrorMessage("HOLONET SERVER UNREACHABLE");
         });
     };
 
@@ -61,12 +74,32 @@ export default function Lobby() {
         })
         .then(response => response.json())
         .then(result => {
-            if(result == "JOINED_TRAINING" || result == "JOINED_PVP"){
-                navigate("/game")
-            } else if (result) {
-                setErrorMessage(result.replaceAll("_", " "));
+            if (result === "INVALID_KEY") {
+                setKey(null);
+                navigate("/");
+                return;
             }
+            if(typeof result === "string" && result.startsWith("JOINED_")){
+                navigate("/game");
+            } else if (result) {
+                setErrorMessage(String(result).replaceAll("_", " "));
+            }
+        })
+        .catch(() => {
+            setErrorMessage("HOLONET SERVER UNREACHABLE");
         });
+    };
+
+    const handleSpectate = (evt) => {
+        evt.preventDefault();
+        const cleaned = spectateTarget.trim();
+        if (!cleaned) {
+            setErrorMessage("ENTER A PILOT USERNAME TO SPECTATE");
+            return;
+        }
+        setErrorMessage(null);
+        localStorage.setItem("magix_last_spectate", cleaned);
+        navigate(`/spectate?player=${encodeURIComponent(cleaned)}`);
     };
 
 
@@ -140,10 +173,28 @@ export default function Lobby() {
                         </div>
                     )}
 
-                    {/* Console de lancement de combat séparée en bas */}
-                    <div className="flex flex-wrap justify-center items-center gap-6 px-8 py-4 rounded-xl bg-slate-950/85 border border-[#FFE81F]/40 shadow-[0_0_25px_rgba(255,232,31,0.15)] backdrop-blur-md">
-                        <Button className="sw-btn-jedi text-sm px-7 py-2.5" onClick={() => handleGame("TRAINING")}>Training</Button>
-                        <Button className="sw-btn-sith text-sm px-7 py-2.5" onClick={() => handleGame("PVP")}>Galactic Duel</Button>
+                    {/* Console de lancement de combat + Spectate Holocam */}
+                    <div className="w-full flex flex-wrap justify-between items-center gap-4 px-6 py-4 rounded-xl bg-slate-950/85 border border-[#FFE81F]/40 shadow-[0_0_25px_rgba(255,232,31,0.15)] backdrop-blur-md">
+                        <div className="flex flex-wrap justify-center items-center gap-4">
+                            <Button className="sw-btn-jedi text-sm px-7 py-2.5" onClick={() => handleGame("TRAINING")}>Training</Button>
+                            <Button className="sw-btn-sith text-sm px-7 py-2.5" onClick={() => handleGame("PVP")}>Galactic Duel</Button>
+                        </div>
+
+                        <form onSubmit={handleSpectate} className="flex items-center gap-2">
+                            <input
+                                type="text"
+                                value={spectateTarget}
+                                onChange={evt => setSpectateTarget(evt.target.value)}
+                                placeholder="Spectate pilot..."
+                                className="w-40 sm:w-48 px-3 py-2 rounded bg-slate-900/90 border border-purple-500/45 text-slate-100 font-['Rajdhani'] text-sm focus:outline-none focus:border-purple-300 focus:shadow-[0_0_10px_rgba(168,85,247,0.4)] transition-all"
+                            />
+                            <Button
+                                type="submit"
+                                className="!border-purple-400/70 !text-purple-200 hover:!bg-purple-500/20 hover:!border-purple-300 hover:!shadow-[0_0_16px_rgba(168,85,247,0.5)] text-xs px-4 py-2.5"
+                            >
+                                Spectate
+                            </Button>
+                        </form>
                     </div>
                 
                 </div>

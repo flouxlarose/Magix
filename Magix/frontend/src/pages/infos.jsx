@@ -30,9 +30,19 @@ const CARD_MECHANICS = [
 		description: "Triggers a lasting effect when the unit is destroyed and removed from the board.",
 	},
 	{
+		name: "Divine Shield",
+		accent: "border-sky-400/60 text-sky-300 bg-sky-950/50",
+		description: "Absorbs the first source of damage completely (damage becomes 0 and the shield breaks).",
+	},
+	{
 		name: "Confused",
 		accent: "border-red-500/60 text-red-300 bg-red-950/50",
 		description: "A unit temporarily stolen from the opponent for a single turn.",
+	},
+	{
+		name: "Cannot Attack",
+		accent: "border-slate-500/60 text-slate-300 bg-slate-950/60",
+		description: "This unit can never declare an attack, though it can defend or receive buffs like Taunt.",
 	},
 ];
 
@@ -108,7 +118,12 @@ export default function Infos() {
 			body: formData,
 		})
 			.then(response => response.json())
-			.then(() => {
+			.then((result) => {
+				if (result === "UNAUTHORIZED") {
+					setError("Authorization required to purge archive records.");
+					setLoading(false);
+					return;
+				}
 				loadHistory();
 			})
 			.catch(() => {
@@ -158,8 +173,8 @@ export default function Infos() {
 						</Button>
 						<Button
 							className="sw-btn-sith"
-							disabled={loading || history.length === 0}
-							onClick={() => !loading && history.length > 0 && setConfirmClear(true)}
+							disabled={loading || !key || history.length === 0}
+							onClick={() => !loading && key && history.length > 0 && setConfirmClear(true)}
 						>
 							Clear Logs
 						</Button>

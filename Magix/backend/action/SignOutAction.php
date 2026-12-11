@@ -15,10 +15,11 @@
                 $data["key"] = $_SESSION["key"];
                 $result = parent::callAPI("signout", $data);
 
-                if($result === "SIGNED_OUT") {
-                    // agis seulement sur key au lieu de session_destroy() pour ne pas perdre visibility
-                    unset($_SESSION["key"]);
+                if($result === "SIGNED_OUT" || $result === "INVALID_KEY") {
+                    // nettoie les données de session tout en conservant visibility à PUBLIC
+                    unset($_SESSION["key"], $_SESSION["username"], $_SESSION["opponent"], $_SESSION["gameSaved"]);
                     $_SESSION["visibility"] = self::$VISIBILITY_PUBLIC;
+                    $result = "SIGNED_OUT";
                 }
             }
 

@@ -21,10 +21,14 @@
                     }
                     $_SESSION["gameSaved"] = false;
                 }
-                else if (($result === "LAST_GAME_WON" || $result === "LAST_GAME_LOST") && isset($_SESSION["gameSaved"]) && $_SESSION["gameSaved"] === false && !empty($_SESSION["opponent"])){
+                else if (($result === "LAST_GAME_WON" || $result === "LAST_GAME_LOST") && isset($_SESSION["gameSaved"]) && $_SESSION["gameSaved"] === false && !empty($_SESSION["opponent"]) && !empty($_SESSION["username"])){
                     // Si la game est fini et que la game est pas encore sauvegardé, on sauvegarde la game dans l'historique
                     $winner = ($result === "LAST_GAME_WON" ? $_SESSION["username"] : $_SESSION["opponent"]);
-                    HistoricDAO::addGame($_SESSION["username"], $_SESSION["opponent"], $winner);
+                    try {
+                        HistoricDAO::addGame($_SESSION["username"], $_SESSION["opponent"], $winner);
+                    } catch (Throwable $e) {
+                        // Ne bloque pas la fin de partie si la BD d'historique est temporairement indisponible
+                    }
                     $_SESSION["gameSaved"] = true;
                 }
             }

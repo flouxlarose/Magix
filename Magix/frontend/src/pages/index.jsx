@@ -4,7 +4,8 @@ import Button from '../components/button';
 import { useNavigate } from 'react-router';
 
 export default function Index() {	
-	const [ShowErrorMessage, setShowErrorMessage] = useState(false);
+	const [errorMessage, setErrorMessage] = useState(null);
+	const [submitting, setSubmitting] = useState(false);
 	const [data, setData] = useState({
 		username : localStorage.getItem("username") || "",
 		password : "",
@@ -13,30 +14,49 @@ export default function Index() {
 
 	const handleSubmit = evt => {
 		evt.preventDefault();
+		if (submitting) return;
+		setSubmitting(true);
+		setErrorMessage(null);
 
 		// Appeler un API
 		let formData = new FormData();
-		formData.append("username", data.username);
+		formData.append("username", data.username.trim());
 		formData.append("password", data.password);
 
 		fetch("/api/sign-in.php", {
 			method: 'POST',
 			body: formData,
 		})
-		.then(response => response.json())
+		.then(response => {
+			if (!response.ok) throw new Error("Server unreachable");
+			return response.json();
+		})
 		.then(result => {
-			if (result == "OK") {
-				localStorage.setItem("username", data.username);
+			if (result === "OK") {
+				localStorage.setItem("username", data.username.trim());
 				navigate("/lobby");		
 			}
-			else if (result == "INVALID_USERNAME_PASSWORD"){
-				setShowErrorMessage(true);
+			else if (result === "INVALID_USERNAME_PASSWORD") {
+				setErrorMessage("Access Denied - Invalid Credentials");
 				setData(prev => ({
 					...prev,
 					password : "",
 				}));	
 			}
+			else {
+				setErrorMessage(
+					typeof result === "string"
+						? result.replaceAll("_", " ")
+						: "Holonet Connection Failed"
+				);
+			}
 		})
+		.catch(() => {
+			setErrorMessage("Holonet Server Unreachable");
+		})
+		.finally(() => {
+			setSubmitting(false);
+		});
 	}
 
   	return  <SiteLayout title="Holonet Login" background="kamino">
@@ -44,9 +64,9 @@ export default function Index() {
 					Login
 				</h1>
 				{
-					ShowErrorMessage ?
+					errorMessage ?
 					<div className="w-full max-w-md bg-red-950/85 text-red-300 px-4 py-2.5 border border-red-500 rounded-lg mb-4 text-center font-starwars text-xs shadow-[0_0_18px_rgba(239,68,68,0.45)]"> 
-						Access Denied - Invalid Credentials
+						{errorMessage}
 					</div>
 					:
 						null
@@ -75,7 +95,9 @@ export default function Index() {
 							/>
 					</div>
 					<div className="pt-2 flex justify-center">
-						<Button className="w-full">Enter Arena</Button>
+						<Button type="submit" disabled={submitting} className="w-full">
+							{submitting ? "Connecting..." : "Enter Arena"}
+						</Button>
 					</div>
 				</form>
           	</SiteLayout>

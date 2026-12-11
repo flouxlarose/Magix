@@ -1,8 +1,15 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export default function Chat({userKey, height = 360}) {
     const chatRef = useRef(null);
+    const styleTimerRef = useRef(null);
     const urlChat = "https://magix.apps-de-cours.com/server/chat/" + userKey;
+
+    useEffect(() => {
+        return () => {
+            if (styleTimerRef.current) clearTimeout(styleTimerRef.current);
+        };
+    }, []);
     
     if(!userKey) return null;
     
@@ -23,8 +30,9 @@ export default function Chat({userKey, height = 360}) {
             hideScrollBar: true,
         };
 
-        setTimeout(() => {
-            chatRef.current?.contentWindow.postMessage(JSON.stringify(styles), "*");
+        if (styleTimerRef.current) clearTimeout(styleTimerRef.current);
+        styleTimerRef.current = setTimeout(() => {
+            chatRef.current?.contentWindow?.postMessage(JSON.stringify(styles), "*");
         }, 100);
     };
 

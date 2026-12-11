@@ -1,7 +1,10 @@
-export default function Button({className = "", disabled = false, onClick, children}) {
+export default function Button({className = "", disabled = false, onClick, title, type, children}) {
 
     return  <button
-                onClick={onClick}
+                type={type}
+                disabled={disabled}
+                onClick={disabled ? undefined : onClick}
+                title={title}
                 className={
                     "border border-[#FFE81F]/75 bg-slate-950/90 text-[#FFE81F] font-starwars text-xs py-2 px-4 rounded transition-all duration-200 " +
                     (disabled

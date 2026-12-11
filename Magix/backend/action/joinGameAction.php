@@ -19,6 +19,10 @@
 
 
                 $result = parent::callAPI("games/auto-match", $data);
+                if (is_string($result) && strpos($result, "JOINED_") === 0) {
+                    unset($_SESSION["opponent"]);
+                    $_SESSION["gameSaved"] = false;
+                }
             }
 
             return compact("result");

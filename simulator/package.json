@@ -1,0 +1,12 @@
+{
+  "name": "magix-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Magix card game simulator and deck evaluator (standalone, excluded from frontend build)",
+  "scripts": {
+    "simulate": "node simulate.js",
+    "simulate:ab": "node simulate.js --ab",
+    "tournament": "node tournament.js"
+  }
+}

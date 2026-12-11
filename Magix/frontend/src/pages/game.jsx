@@ -1,15 +1,16 @@
-import { useState , useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import SiteLink from '../components/site-link';
 import Card from '../components/card';
 import GameLayout from '../layouts/gameLayout';
 import Button from '../components/button';
 import Chat from '../components/chat';
+import { evaluateBestMove } from '../engine/moveEvaluator';
 import maceWinduImg from '../assets/img/mac-windu.jpeg';
 import darthSidiousImg from '../assets/img/darth-sidious.jpeg';
 
 const cardHasMechanic = (card, keyword) =>
-    card.mechanics.some(mech => mech.toLowerCase().includes(keyword));
+    (card.mechanics ?? []).some(mech => mech.toLowerCase().includes(keyword));
 
 const mergeBoardWithDying = (liveCards, dyingCards) => {
     if (!dyingCards.length) return liveCards;
@@ -35,6 +36,44 @@ export default function Game() {
     const oppHasTaunt = gameState?.opponent.board.some(card => cardHasMechanic(card, "taunt") && !cardHasMechanic(card, "stealth"));
     const [key, setKey] = useState(null);
     const [showChat, setShowChat] = useState(false);
+    const [assistantEnabled, setAssistantEnabled] = useState(() => {
+        try {
+            return localStorage.getItem("magix_ai_assist") !== "off";
+        } catch {
+            return true;
+        }
+    });
+
+    const toggleAssistant = () => {
+        setAssistantEnabled(prev => {
+            const next = !prev;
+            try {
+                localStorage.setItem("magix_ai_assist", next ? "on" : "off");
+            } catch {
+                // Ignore storage errors (private browsing, etc.)
+            }
+            return next;
+        });
+    };
+
+    const isGameOngoing = Boolean(gameState && message !== "LAST_GAME_WON" && message !== "LAST_GAME_LOST");
+
+    const bestMove = useMemo(() => {
+        if (!assistantEnabled || !isGameOngoing || !gameState?.yourTurn) {
+            return null;
+        }
+        return evaluateBestMove(gameState);
+    }, [assistantEnabled, isGameOngoing, gameState]);
+
+    // Masque le halo cible si le joueur a volontairement sélectionné un autre attaquant
+    const showTargetHint = Boolean(
+        bestMove &&
+        bestMove.targetId !== null &&
+        (bestMove.type !== "ATTACK" || selectedCardUid === null || selectedCardUid === bestMove.sourceId)
+    );
+    const hintEnemyHero = showTargetHint && bestMove.targetId === 0;
+    const hintHeroPower = Boolean(bestMove && bestMove.type === "HERO_POWER");
+    const hintEndTurn = Boolean(bestMove && bestMove.type === "END_TURN");
 
     const [dyingPlayerCards, setDyingPlayerCards] = useState([]);
     const [dyingOpponentCards, setDyingOpponentCards] = useState([]);
@@ -92,6 +131,11 @@ export default function Game() {
             player: nextState.board,
             opponent: nextState.opponent.board,
         };
+        setSelectedCardUid(prev =>
+            prev !== null && nextState.board.some(c => c.uid === prev && c.state === "IDLE" && c.atk > 0 && !cardHasMechanic(c, "cannot attack"))
+                ? prev
+                : null
+        );
         setGameState(nextState);
     };
     const surrenderGame = () => {
@@ -111,44 +155,63 @@ export default function Game() {
     }
     
     useEffect(() => {
+        let cancelled = false;
         const deathTimeouts = deathTimeoutsRef.current;
 
         fetch("/api/key.php")
             .then(response => response.json())
             .then(result => {
+                if (cancelled) return;
                 if(result === null){
                     navigate("/");
                     return;
                 }
                 setKey(result);
+            })
+            .catch(() => {
+                if (!cancelled) setMessage("CONNECTION_ERROR");
             });
         
         const fetchState = () => {
         fetch("/api/gameState.php")
             .then(response => response.json())
             .then(response => {
+                if (cancelled) return;
+                if (response === "INVALID_KEY") {
+                    isGameActive.current = false;
+                    navigate("/");
+                    return;
+                }
                 if (response === null || typeof response !== "object") {
                     setMessage(response);
                     if (response === "WAITING") {
                         stateTimeout.current = setTimeout(fetchState, 2000);
                     } else if (response === "LAST_GAME_LOST" || response === "LAST_GAME_WON") {
                         isGameActive.current = false;
+                    } else if (response === "API_UNREACHABLE") {
+                        stateTimeout.current = setTimeout(fetchState, 2500);
                     }
                 } else {
                     isGameActive.current = true;
-                    setMessage(previous => previous === "WAITING" ? null : previous);
+                    setMessage(previous => previous === "WAITING" || previous === "CONNECTION_ERROR" || previous === "API_UNREACHABLE" ? null : previous);
                     updateGameState(response);
                     if (!response.yourTurn) {
                         setSelectedCardUid(null);
                     }
                     stateTimeout.current = setTimeout(fetchState, 2000);
                 }
+            })
+            .catch(() => {
+                if (cancelled) return;
+                setMessage("CONNECTION_ERROR");
+                stateTimeout.current = setTimeout(fetchState, 2500);
             });
         };
 
         stateTimeout.current = setTimeout(fetchState, 1000);
 
         return () => {
+            cancelled = true;
             if (stateTimeout.current) clearTimeout(stateTimeout.current);
             deathTimeouts.forEach(clearTimeout);
             surrenderGame();
@@ -176,6 +239,11 @@ export default function Game() {
         })
         .then(response => response.json())
         .then(response => {
+            if (response === "INVALID_KEY") {
+                isGameActive.current = false;
+                navigate("/");
+                return;
+            }
             if(response !== null && typeof response == "object"){
                 updateGameState(response);
                 setMessage(null);
@@ -190,6 +258,9 @@ export default function Game() {
             }
             
         })
+        .catch(() => {
+            setMessage("NETWORK_ERROR");
+        })
         .finally(() => { inAction.current = false; });
     }
 
@@ -202,12 +273,33 @@ export default function Game() {
                 <SiteLink href="/lobby">Command Center</SiteLink>
                 {gameState && message && message != "LAST_GAME_WON" && message != "LAST_GAME_LOST" && (
                     <p className="font-starwars text-[11px] text-[#FFE81F] bg-black/90 border border-[#FFE81F]/50 px-3 py-1 rounded shadow-[0_0_15px_rgba(255,232,31,0.35)]">
-                        {message.replaceAll("_", " ")}
+                        {String(message).replaceAll("_", " ")}
                     </p>
                 )}
             </div>
 
-            <div className="absolute top-2 right-4 z-30">
+            <div className="absolute top-2 right-4 z-30 flex items-center gap-2">
+                <button
+                    type="button"
+                    onClick={toggleAssistant}
+                    aria-label={assistantEnabled ? "Désactiver l'assistant discret" : "Activer l'assistant discret"}
+                    title={assistantEnabled ? "Assistant discret : ON (cliquer pour masquer)" : "Assistant discret : OFF (cliquer pour activer)"}
+                    className={
+                        "w-6 h-6 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer " +
+                        (assistantEnabled
+                            ? "bg-slate-950/70 border-purple-400/40 opacity-65 hover:opacity-100 hover:border-purple-300/70"
+                            : "bg-slate-950/50 border-slate-700/50 opacity-40 hover:opacity-80")
+                    }
+                >
+                    <span
+                        className={
+                            "w-2 h-2 rounded-full transition-all duration-200 " +
+                            (assistantEnabled
+                                ? "bg-[#c084fc]/85 shadow-[0_0_6px_rgba(168,85,247,0.65)]"
+                                : "bg-slate-600")
+                        }
+                    />
+                </button>
                 <Button className="sw-btn-jedi" onClick={() => setShowChat(previous => !previous)}>
                     {showChat ? "Hide Chat" : "Show Chat"}
                 </Button>
@@ -251,19 +343,24 @@ export default function Game() {
                             <img
                                 src={darthSidiousImg}
                                 alt="Darth Sidious"
+                                title={hintEnemyHero ? bestMove.reason : undefined}
                                 className={
                                     "w-24 h-12 rounded-lg object-cover object-center border-2 transition-all duration-200 " +
-                                    (selectedCardUid !== null && !oppHasTaunt
-                                        ? "border-red-400 shadow-[0_0_24px_rgba(239,68,68,0.95)]"
-                                        : "border-red-500/80 shadow-[0_0_14px_rgba(239,68,68,0.55)]")
+                                    (hintEnemyHero
+                                        ? "ai-hint-target "
+                                        : selectedCardUid !== null && !oppHasTaunt
+                                            ? "border-red-400 shadow-[0_0_24px_rgba(239,68,68,0.95)]"
+                                            : "border-red-500/80 shadow-[0_0_14px_rgba(239,68,68,0.55)]")
                                 }
                             />
-                            <div className={
-                                "flex flex-wrap justify-center gap-3 items-center bg-gradient-to-r from-slate-950/95 via-red-950/50 to-slate-950/95 px-4 py-1 rounded-xl border-2 tracking-wide " +
-                                (selectedCardUid !== null && !oppHasTaunt
-                                    ? "border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.8)]"
-                                    : "border-red-900/60 shadow-[0_0_12px_rgba(220,38,38,0.2)]")
-                            }>
+                            <div
+                                className={
+                                    "flex flex-wrap justify-center gap-3 items-center bg-gradient-to-r from-slate-950/95 via-red-950/50 to-slate-950/95 px-4 py-1 rounded-xl border-2 tracking-wide transition-all duration-200 " +
+                                    (selectedCardUid !== null && !oppHasTaunt
+                                        ? "border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.8)]"
+                                        : "border-red-900/60 shadow-[0_0_12px_rgba(220,38,38,0.2)]")
+                                }
+                            >
                                 {/* infos */}
                                 <span className="text-red-200">
                                     <span className="font-starwars text-[11px] text-red-300">Sith : </span>
@@ -289,6 +386,8 @@ export default function Game() {
                                     key={card.uid}
                                     card={card}
                                     isDying={Boolean(card.isDying)}
+                                    aiHint={showTargetHint && bestMove.targetId === card.uid ? "target" : null}
+                                    aiHintTitle={bestMove?.reason}
                                     disabled={selectedCardUid === null || cardHasMechanic(card, "stealth") || (oppHasTaunt && !cardHasMechanic(card, "taunt"))}
                                     onClick={() => {
                                         if(!gameState.yourTurn){
@@ -310,12 +409,16 @@ export default function Game() {
                     {/* ZONE JOUEUR */}
                     <div className="flex-1 min-h-0 flex flex-wrap justify-center gap-2.5 w-full max-w-5xl mx-auto items-center px-4 py-1 my-1 rounded-xl bg-cyan-950/15 border border-cyan-400/20 shadow-[inset_0_0_25px_rgba(6,182,212,0.08)]">
                         {/* board */}
-                        {mergeBoardWithDying(gameState.board, dyingPlayerCards).map(card => (
+                        {mergeBoardWithDying(gameState.board, dyingPlayerCards).map(card => {
+                            const cannotAttack = card.atk <= 0 || cardHasMechanic(card, "cannot attack");
+                            return (
                             <Card
                                 key={card.uid}
                                 card={card}
                                 isDying={Boolean(card.isDying)}
-                                disabled={!gameState.yourTurn || card.state !== "IDLE"}
+                                aiHint={bestMove?.type === "ATTACK" && bestMove.sourceId === card.uid ? "source" : null}
+                                aiHintTitle={bestMove?.reason}
+                                disabled={!gameState.yourTurn || card.state !== "IDLE" || cannotAttack}
                                 isSelected={selectedCardUid === card.uid}
                                 onClick={() => {
                                     if(!gameState.yourTurn){
@@ -324,6 +427,10 @@ export default function Game() {
                                     }
                                     if(card.state !== "IDLE"){
                                         setMessage("CARD IS SLEEPING");
+                                        return;
+                                    }
+                                    if(cannotAttack){
+                                        setMessage("THIS CARD CANNOT ATTACK");
                                         return;
                                     }
                                     if(selectedCardUid !== card.uid){
@@ -335,7 +442,8 @@ export default function Game() {
                                     }
                                 }}
                             />
-                        ))}
+                            );
+                        })}
                     </div>
                     
                     <div className="shrink-0 flex flex-col items-center gap-1.5 border-t border-cyan-400/30 pt-1.5">
@@ -368,8 +476,9 @@ export default function Game() {
 
                                 {/* hero power button */}
                                 <Button
-                                    className="sw-btn-jedi !py-1 !px-3 !text-[11px]"
+                                    className={"sw-btn-jedi !py-1 !px-3 !text-[11px] " + (hintHeroPower ? "ai-hint-btn" : "")}
                                     disabled={!gameState.yourTurn || gameState.heroPowerAlreadyUsed || gameState.mp < 2}
+                                    title={hintHeroPower ? bestMove.reason : undefined}
                                     onClick={() => action("HERO_POWER")}    
                                 >
                                     Force Power
@@ -377,8 +486,9 @@ export default function Game() {
 
                                 {/* end turn button */}
                                 <Button
-                                    className="!py-1 !px-3 !text-[11px]"
+                                    className={"!py-1 !px-3 !text-[11px] " + (hintEndTurn ? "ai-hint-btn" : "")}
                                     disabled={!gameState.yourTurn}
+                                    title={hintEndTurn ? bestMove.reason : undefined}
                                     onClick={() => {
                                         setSelectedCardUid(null);
                                         action("END_TURN")
@@ -401,12 +511,14 @@ export default function Game() {
                             </div>
                         </div>
 
-                        <div className="flex justify-center gap-2.5 h-36 items-center">
+                        <div className="flex justify-center gap-2 h-36 items-center max-w-full overflow-x-auto px-2">
                             {/* cartes en main */}
                             {gameState.hand.map(card => (
                                 <Card
                                     key={card.uid}
                                     card={card}
+                                    aiHint={bestMove?.type === "PLAY_CARD" && bestMove.sourceId === card.uid ? "source" : null}
+                                    aiHintTitle={bestMove?.reason}
                                     disabled={!gameState.yourTurn || card.cost > gameState.mp || gameState.board.length >= 7}
                                     onClick={() => action("PLAY", card.uid)}
                                 />
@@ -418,7 +530,7 @@ export default function Game() {
             (
                 // message
                 <div className="flex-1 flex items-center justify-center font-starwars text-3xl md:text-4xl text-[#FFE81F] drop-shadow-[0_0_22px_rgba(255,232,31,0.65)]">
-                    {message?.replaceAll("_", " ")}
+                    {message ? String(message).replaceAll("_", " ") : ""}
                 </div>
                 
             )}

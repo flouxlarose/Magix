@@ -13,12 +13,25 @@
             $action = $_POST["action"] ?? null;
 
             if ($action === "CLEAR") {
-                HistoricDAO::clearHistory();
-                $result = "CLEARED";
+                if (($_SESSION["visibility"] ?? self::$VISIBILITY_PUBLIC) < self::$VISIBILITY_MEMBER) {
+                    $result = "UNAUTHORIZED";
+                    return compact("result");
+                }
+                try {
+                    HistoricDAO::clearHistory();
+                    $result = "CLEARED";
+                } catch (Throwable $e) {
+                    $result = "DB_ERROR";
+                }
                 return compact("result");
             }
             else if ($action === "GET") {
-                $history = HistoricDAO::getHistory();
+                try {
+                    $history = HistoricDAO::getHistory();
+                } catch (Throwable $e) {
+                    $result = "DB_ERROR";
+                    return compact("result");
+                }
                 $username = $_SESSION["username"] ?? null;
                 $win = 0;
                 $losses = 0;

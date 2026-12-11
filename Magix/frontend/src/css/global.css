@@ -62,3 +62,43 @@ html, body {
     border-color: #f87171;
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.65);
 }
+
+/* ==========================================================================
+   Assistant tactique discret : halo mauve subtil (#a855f7 / #c084fc)
+   ========================================================================== */
+@keyframes ai-glow-pulse {
+    0%, 100% {
+        box-shadow:
+            0 0 6px rgba(168, 85, 247, 0.24),
+            0 0 12px rgba(192, 132, 252, 0.12);
+    }
+    50% {
+        box-shadow:
+            0 0 11px rgba(192, 132, 252, 0.48),
+            0 0 18px rgba(168, 85, 247, 0.2);
+    }
+}
+
+@keyframes ai-target-pulse {
+    0%, 100% {
+        box-shadow: 0 0 5px rgba(192, 132, 252, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 11px rgba(192, 132, 252, 0.42);
+    }
+}
+
+.ai-hint-card {
+    border-color: rgba(192, 132, 252, 0.58) !important;
+    animation: ai-glow-pulse 3.8s ease-in-out infinite;
+}
+
+.ai-hint-target {
+    border-color: rgba(192, 132, 252, 0.5) !important;
+    animation: ai-target-pulse 3.6s ease-in-out infinite;
+}
+
+.ai-hint-btn {
+    border-color: rgba(192, 132, 252, 0.58) !important;
+    animation: ai-glow-pulse 3.8s ease-in-out infinite;
+}

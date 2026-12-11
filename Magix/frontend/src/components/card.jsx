@@ -8,12 +8,13 @@ import obiwanImg from "../assets/img/obiwan.webp";
 import anakinImg from "../assets/img/annakin-skywalker.webp";
 import droidekaImg from "../assets/img/Droideka.webp";
 
-export default function Card({card, onClick, isSelected = false, disabled = false, isDying = false, className = ""}) {
+export default function Card({card, onClick, isSelected = false, disabled = false, isDying = false, aiHint = null, aiHintTitle, className = ""}) {
     const cardRef = useRef(null);
     const isSleeping = card.state == "SLEEP";
     
+    const mechanics = card.mechanics ?? [];
     const hasMechanic = (keyword) =>
-        card.mechanics.some(mech => mech.toLowerCase().includes(keyword));
+        mechanics.some(mech => mech.toLowerCase().includes(keyword));
     
     const hasDivineShield = hasMechanic("divine shield") || hasMechanic("shield");
     const hasTaunt = hasMechanic("taunt");
@@ -75,6 +76,7 @@ export default function Card({card, onClick, isSelected = false, disabled = fals
         <div 
             ref={cardRef}
             onClick={isDying ? undefined : onClick}
+            title={aiHint ? aiHintTitle : undefined}
             className={
                 "relative overflow-hidden flex flex-col justify-between w-28 h-36 p-1.5 rounded-lg border-2 bg-gradient-to-b from-slate-900 via-slate-950 to-black text-slate-100 select-none transition-all duration-200 " +
                 (isDying
@@ -87,11 +89,15 @@ export default function Card({card, onClick, isSelected = false, disabled = fals
                                 ? "border-amber-500 shadow-[0_0_16px_rgba(245,158,11,0.55)] "
                                 : "border-cyan-500/55 shadow-[0_0_12px_rgba(6,182,212,0.2)] ") +
                 (hasStealth ? "opacity-80 border-dashed " : "") +
-                (!isDying && disabled
+                (!isDying && !isSelected && aiHint === "source" ? "ai-hint-card " : "") +
+                (!isDying && aiHint === "target" ? "ai-hint-target " : "") +
+                (!isDying && disabled && aiHint !== "target"
                     ? "opacity-45 grayscale-[35%] cursor-not-allowed "
-                    : !isDying
-                        ? "cursor-pointer hover:-translate-y-1 hover:scale-105 hover:border-cyan-300 hover:shadow-[0_0_18px_rgba(34,211,238,0.55)] "
-                        : "") +
+                    : !isDying && disabled
+                        ? "opacity-75 cursor-not-allowed "
+                        : !isDying
+                            ? "cursor-pointer hover:-translate-y-1 hover:scale-105 hover:border-cyan-300 hover:shadow-[0_0_18px_rgba(34,211,238,0.55)] "
+                            : "") +
                 className
             }
         >
@@ -131,10 +137,10 @@ export default function Card({card, onClick, isSelected = false, disabled = fals
 
             {/* bas de la carte : mécaniques + attaque / vie */}
             <div className="relative z-10 mt-auto flex flex-col gap-1">
-                {card.mechanics.length > 0 && (
+                {mechanics.length > 0 && (
                     <div className="flex flex-wrap gap-0.5 justify-center">
                         {/* MECHANICS */}
-                        {card.mechanics.map((mech, index) => (
+                        {mechanics.map((mech, index) => (
                             <span key={index} className="text-[8px] leading-tight text-center uppercase tracking-wider font-semibold px-1 py-0.5 bg-slate-950/85 text-cyan-200 border border-cyan-500/40 rounded">
                                 {mech}
                             </span>

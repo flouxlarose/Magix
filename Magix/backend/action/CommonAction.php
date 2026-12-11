@@ -62,13 +62,16 @@
 
                 $context  = stream_context_create($options);
 
-                $result = file_get_contents($apiURL, false, $context);
-                if (strpos($result, "<br") !== false) {
+                $result = @file_get_contents($apiURL, false, $context);
+                if ($result === false) {
+                    return "API_UNREACHABLE";
+                }
+                if (is_string($result) && strpos($result, "<br") !== false) {
                     $result = json_encode($result);
                 }
             }
 
-            return json_decode($result);
+            return is_string($result) ? json_decode($result) : $result;
         }
         
         // Template method
